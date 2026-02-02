@@ -1,5 +1,6 @@
-use std::env;
+// use std::env;
 use std::fs;
+use std::io::{self, Write};
 
 use serde::{Deserialize, Serialize};
 
@@ -13,25 +14,46 @@ struct Task {
 }
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    println!("🦀 Welcome to Rusty Assistant!");
+    println!("Type 'help' to see commands.\n");
+    // let args: Vec<String> = env::args().collect();
 
     //Task strorage area basically
     // let mut tasks: Vec<Task> = Vec::new();
     let mut tasks = load_tasks();
 
-    if args.len() < 2 {
-        print_help();
-        return;
-    }
+    // if args.len() < 2 {
+    //     print_help();
+    //     return;
+    // }
 
-    match args[1].as_str() {
+    loop { 
+        print!("rusty> ");
+        io::stdout().flush().unwrap();
+
+        //this will read user input (writing this for my own reference lol)
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).unwrap();
+
+        let input = input.trim();
+
+        if input.is_empty() {
+            continue;
+        }
+
+        let parts: Vec<&str> = input.split_whitespace().collect();
+        let command: &str = parts[0];
+
+        match command {
+        
+        "help" => print_help(),
         "add" => {
-            if args.len() < 3 {
+            if parts.len() < 2 {
                 println!("X Please provide a task to add.");
-                return;
+                continue;
             }
 
-            let task_name = args[2..].join(" ");
+            let task_name = parts[1..].join(" ");
 
             let task = Task {
                 id: tasks.len() + 1,
@@ -57,17 +79,19 @@ fn main() {
 
                     println!("{}. [{}] {}", task.id, status, task.name);
                 }
+
+                println!();
             }
             // println!("Task list feature coming soon...");
         }
 
         "done" => {
-            if args.len() < 3 {
+            if parts.len() < 2 {
                 println!("XX Please provide task id.");
-                return;
+                continue;
             }
 
-            let id: usize = args[2].parse().unwrap();
+            let id: usize = parts[1].parse().unwrap_or(0);
 
             let mut found = false;
 
@@ -88,12 +112,12 @@ fn main() {
         }
 
         "delete" => {
-            if args.len() < 3 {
+            if parts.len() < 2 {
                 println!("XX Please provide task id.");
-                return;
+                continue;
             }
 
-            let id: usize = args[2].parse().unwrap();
+            let id: usize = parts[1].parse().unwrap_or(0);
 
             let original_len = tasks.len();
 
@@ -115,10 +139,17 @@ fn main() {
             println!("# Deleted task {} successfully", id);
         }
 
+        "exit" => {
+            println!("XX Goodbye Boss! See you soon.");
+            break;
+        }
+
         _ => {
-            println!("!X Unknown command.");
+            println!("!X Unknown command. Type 'help' to see options.");
             print_help();
         }
+    }
+
     }
 }
 
@@ -142,4 +173,8 @@ fn print_help() {
     println!("Usage:");
     println!("  add <task>   Add a new task");
     println!("  list         Show all tasks");
+    println!("  done <id>       Mark a task completed");
+    println!("  delete <id>     Delete a task");
+    println!("  help            Show commands");
+    println!("  exit            Quit the program\n");
 }
